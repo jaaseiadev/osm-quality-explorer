@@ -75,3 +75,28 @@ select:focus-visible {
 .maplibregl-ctrl-attrib {
   font-size: 10px;
 }
+
+.section-label,
+.method-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #77898c;
+  text-transform: uppercase;
+}
+
+.method-label {
+  color: #315f60;
+}
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #b7c5c1 transparent;
+}
+
+@media (max-width: 767px) {
+  .maplibregl-ctrl-top-right {
+    top: 4px;
+    right: 4px;
+  }
+}
