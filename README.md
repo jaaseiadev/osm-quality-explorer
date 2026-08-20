@@ -1,6 +1,6 @@
 # OSM Quality Explorer
 
-OSM Quality Explorer is a map-first research MVP for examining spatial variation in the intrinsic characteristics of OpenStreetMap road-network data. It retrieves current OSM highway ways for a configured study area, divides the extent into square cells, extracts road-network indicators, and presents an experimental area-relative Quality Proxy.
+OSM Quality Explorer is a map-first research MVP for examining spatial variation in the intrinsic characteristics of OpenStreetMap road-network data across the Philippines. The interactive basemap covers the full country. After the user pans and zooms to a manageable city- or municipality-scale viewport, the app retrieves current OSM highway ways for that visible extent, divides it into square cells, extracts road-network indicators, and presents an experimental area-relative Quality Proxy.
 
 The score is exploratory. It is **not** a scientifically validated measure of map completeness.
 
@@ -10,7 +10,10 @@ Can intrinsic characteristics of OpenStreetMap road-network data help identify s
 
 ## MVP Features
 
-- Full-viewport MapLibre map centered on Palo, Leyte, Philippines
+- Full-viewport MapLibre map using standard OpenStreetMap raster tiles and fitted to the entire Philippines
+- Free nationwide pan-and-zoom navigation with a one-click return to the national view
+- Viewport-based study areas that can be selected anywhere in the country instead of a locked location
+- Analysis readiness limits that protect the browser and public Overpass service from country-sized requests
 - Explicit user-triggered Overpass API request for `highway=*` ways and current metadata
 - 250 m, 500 m, and 1,000 m square-grid resolutions generated with Turf.js
 - Grid-cell road length, road density, road-way count, shared-node intersections, represented contributors, and latest-version edit recency
@@ -99,7 +102,7 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Next.js. Select a resolution, then choose **Analyze area**. A public Overpass request is made only at that point; moving the map never triggers a query.
+Open the local URL printed by Next.js. Pan anywhere in the Philippines and zoom to city or municipal scale. When the current view is marked ready, select a resolution and choose **Analyze current view**. A public Overpass request is made only at that point; moving the map never triggers a query.
 
 For validation:
 
@@ -110,11 +113,12 @@ npm run build
 
 ## Demo Fallback
 
-If a live request fails, the interface explains the error and offers a synthetic development dataset. Demo results are labelled in the header, status panel, and statistics bar. They exercise the same grid, metric, score, and rendering pipeline but must not be presented as real measurements of Palo.
+If a live request fails, the interface explains the error and offers a synthetic development dataset for the same selected viewport. Demo results are labelled in the header, status panel, and statistics bar. They exercise the same grid, metric, score, and rendering pipeline but must not be presented as real OSM measurements.
 
 ## Limitations
 
 - Public Overpass instances may be slow, rate-limited, unavailable, or unable to finish a query within the configured timeout.
+- Nationwide coverage describes map navigation, not a single countrywide calculation. Live analysis remains intentionally bounded to the selected local viewport.
 - `out meta` describes current OSM object versions; latest-edit timestamps are not full OSM histories.
 - Contributor counts include only users represented by the returned current road ways and are historically incomplete.
 - Road density does not inherently indicate completeness. Sparse rural networks and dense urban networks may both be appropriate.
@@ -123,7 +127,7 @@ If a live request fails, the interface explains the error and offers a synthetic
 - Grid resolution and alignment affect values and spatial patterns.
 - OSM tagging practices and way-splitting conventions can influence measurements.
 - Shared-coordinate intersection estimation does not reconstruct a topology-aware, grade-separated transport network.
-- All calculations currently run in the browser and may become expensive for much larger study areas.
+- All calculations currently run in the browser, so the app caps viewport area and estimated grid-cell count before enabling analysis.
 
 ## Future Thesis Development
 

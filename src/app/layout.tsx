@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 
 const SITE_TITLE = "OSM Quality Explorer";
 const SITE_DESCRIPTION =
-  "A research prototype for exploring intrinsic quality indicators in OpenStreetMap road networks.";
+  "Explore intrinsic OpenStreetMap road-network quality indicators anywhere in the Philippines.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const requestHeaders = await headers();
@@ -57,7 +57,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: socialImage,
           width: 1731,
           height: 909,
-          alt: "OSM Quality Explorer cartographic grid research prototype",
+          alt: "OSM Quality Explorer for road-network analysis across the Philippines",
         },
       ],
     },
