@@ -170,17 +170,19 @@ export const calculateGridMetrics = (
     feature,
     bounds: asBounds(calculateBbox(feature)),
   }));
-  const intersections = deriveIntersections(roads);
+  const derivedIntersections = deriveIntersections(roads);
   const intersectionCounts = new Map<string, number>();
+  const assignedIntersectionFeatures: IntersectionCollection["features"] = [];
 
   // Assign each junction to the first matching cell so a point on a grid
   // boundary is never counted in two adjacent cells.
-  for (const intersection of intersections.features) {
+  for (const intersection of derivedIntersections.features) {
     for (const cell of grid.features) {
       const cellBounds = asBounds(calculateBbox(cell));
       if (coordinateInsideBounds(intersection.geometry.coordinates, cellBounds)) {
         const gridId = cell.properties.gridId;
         intersectionCounts.set(gridId, (intersectionCounts.get(gridId) ?? 0) + 1);
+        assignedIntersectionFeatures.push(intersection);
         break;
       }
     }
@@ -238,5 +240,11 @@ export const calculateGridMetrics = (
     };
   });
 
-  return { metrics, intersections };
+  return {
+    metrics,
+    intersections: {
+      type: "FeatureCollection",
+      features: assignedIntersectionFeatures,
+    },
+  };
 };
