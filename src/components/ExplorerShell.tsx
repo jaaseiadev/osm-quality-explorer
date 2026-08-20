@@ -10,7 +10,8 @@ import { StatusBar } from "@/components/StatusBar";
 import { useOSMAnalysis } from "@/hooks/useOSMAnalysis";
 import {
   DEFAULT_GRID_SIZE,
-  DEFAULT_STUDY_AREA,
+  getAnalysisExtentStatus,
+  PHILIPPINES_MAP_SCOPE,
 } from "@/lib/config/studyAreas";
 import { getMetricDefinition } from "@/lib/config/metrics";
 import type {
@@ -28,7 +29,9 @@ export function ExplorerShell() {
   const [showRoads, setShowRoads] = useState(true);
   const [selectedCell, setSelectedCell] = useState<GridMetrics | null>(null);
   const [methodologyOpen, setMethodologyOpen] = useState(false);
-  const analysis = useOSMAnalysis(DEFAULT_STUDY_AREA, gridSize);
+  const [viewportArea, setViewportArea] = useState(PHILIPPINES_MAP_SCOPE);
+  const analysis = useOSMAnalysis(gridSize);
+  const extentStatus = getAnalysisExtentStatus(viewportArea, gridSize);
   const metricDefinition = getMetricDefinition(selectedMetric);
 
   const handleGridSizeChange = useCallback(
@@ -41,14 +44,15 @@ export function ExplorerShell() {
   );
 
   const handleAnalyze = useCallback(() => {
+    if (!getAnalysisExtentStatus(viewportArea, gridSize).ready) return;
     setSelectedCell(null);
-    void analysis.analyze();
-  }, [analysis]);
+    void analysis.analyze(viewportArea);
+  }, [analysis, gridSize, viewportArea]);
 
   const handleAnalyzeDemo = useCallback(() => {
     setSelectedCell(null);
-    void analysis.analyzeDemo();
-  }, [analysis]);
+    void analysis.analyzeDemo(analysis.activeStudyArea ?? viewportArea);
+  }, [analysis, viewportArea]);
 
   return (
     <div className="flex h-dvh min-h-[560px] flex-col bg-[#f4f3ee] text-[#17343a]">
@@ -62,7 +66,7 @@ export function ExplorerShell() {
               OSM Quality Explorer
             </h1>
             <p className="hidden text-[10px] font-medium tracking-[0.14em] text-[#728488] uppercase sm:block">
-              Intrinsic road-network assessment
+              Nationwide road-network explorer
             </p>
           </div>
         </div>
@@ -88,7 +92,7 @@ export function ExplorerShell() {
 
       <main className="flex min-h-0 flex-1 flex-col md:flex-row">
         <Sidebar
-          studyArea={DEFAULT_STUDY_AREA}
+          extentStatus={extentStatus}
           gridSize={gridSize}
           selectedMetric={selectedMetric}
           showGrid={showGrid}
@@ -108,7 +112,8 @@ export function ExplorerShell() {
 
         <section className="relative min-h-[260px] flex-1">
           <MapView
-            studyArea={DEFAULT_STUDY_AREA}
+            mapScope={PHILIPPINES_MAP_SCOPE}
+            analysisArea={analysis.activeStudyArea}
             grid={analysis.result?.grid ?? null}
             roads={analysis.result?.roads ?? null}
             selectedMetric={selectedMetric}
@@ -116,6 +121,7 @@ export function ExplorerShell() {
             showRoads={showRoads}
             selectedGridId={selectedCell?.gridId ?? null}
             onCellSelect={setSelectedCell}
+            onViewportChange={setViewportArea}
           />
 
           <div className="pointer-events-none absolute top-3 left-3 max-w-[230px] border border-[#c8d0cd] bg-[#fffef9]/95 px-3 py-2 shadow-sm md:top-4 md:left-4">
@@ -130,23 +136,31 @@ export function ExplorerShell() {
                 }`}
               />
               <p className="text-[9px] font-bold tracking-[0.15em] text-[#6e8285] uppercase">
-                {analysis.result ? metricDefinition.label : "Configured extent"}
+                {analysis.result
+                  ? metricDefinition.label
+                  : analysis.activeStudyArea
+                    ? "Selected analysis extent"
+                    : "Nationwide map coverage"}
               </p>
             </div>
             <p className="mt-0.5 text-xs font-semibold text-[#173b42] md:text-sm">
-              {DEFAULT_STUDY_AREA.name}, {DEFAULT_STUDY_AREA.province}
+              {analysis.activeStudyArea ? "Current map view" : "Philippines"}
             </p>
             {analysis.result ? (
               <p className="mt-0.5 text-[10px] text-[#738689]">
                 {gridSize} m cells · click any cell to inspect
               </p>
-            ) : null}
+            ) : (
+              <p className="mt-0.5 text-[10px] text-[#738689]">
+                Pan and zoom anywhere in the country
+              </p>
+            )}
           </div>
 
           {!analysis.result && analysis.phase === "idle" ? (
             <div className="pointer-events-none absolute right-3 bottom-3 hidden border border-[#cad2ce] bg-[#fdfcf7]/95 px-3 py-2 text-[10px] leading-4 text-[#667b7f] shadow-sm sm:block md:right-4 md:bottom-4">
-              The dashed boundary marks the analysis extent.
-              <br />No measurements are shown before analysis.
+              Zoom to a city or municipality until the current view is ready.
+              <br />Live data loads only when you start an analysis.
             </div>
           ) : null}
         </section>

@@ -3,7 +3,7 @@ import { Check, CircleAlert, LoaderCircle } from "lucide-react";
 import type { AnalysisPhase } from "@/types/analysis";
 
 const PHASE_COPY: Record<Exclude<AnalysisPhase, "error">, string> = {
-  idle: "Choose a grid resolution and analyze the study area.",
+  idle: "Pan and zoom the map to choose an area for analysis.",
   fetching: "Fetching OpenStreetMap road network…",
   grid: "Generating spatial grid…",
   metrics: "Calculating road metrics…",

@@ -87,6 +87,7 @@ export interface AnalysisSummary {
 
 export interface AnalysisResult {
   source: "live" | "demo";
+  studyArea: StudyArea;
   roads: RoadFeatureCollection;
   grid: AnalysisGrid;
   metrics: GridMetrics[];

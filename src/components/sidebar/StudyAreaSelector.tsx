@@ -1,40 +1,52 @@
-import { MapPin } from "lucide-react";
+import { Crosshair, Map } from "lucide-react";
 
-import type { StudyArea } from "@/types/analysis";
+import type { AnalysisExtentStatus } from "@/lib/config/studyAreas";
 
 interface StudyAreaSelectorProps {
-  studyArea: StudyArea;
+  extentStatus: AnalysisExtentStatus;
 }
 
-export function StudyAreaSelector({ studyArea }: StudyAreaSelectorProps) {
+const formatArea = (areaKm2: number): string =>
+  new Intl.NumberFormat("en-PH", {
+    maximumFractionDigits: areaKm2 < 100 ? 1 : 0,
+  }).format(areaKm2);
+
+export function StudyAreaSelector({
+  extentStatus,
+}: StudyAreaSelectorProps) {
   return (
     <section>
-      <label
-        htmlFor="study-area"
-        className="section-label"
-      >
-        Study area
-      </label>
-      <div className="relative mt-2">
-        <MapPin
-          className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-[#577177]"
-          size={15}
-        />
-        <select
-          id="study-area"
-          value={studyArea.id}
-          disabled
-          className="h-11 w-full appearance-none border border-[#c7d0cd] bg-white pr-8 pl-9 text-sm font-semibold text-[#183c42] disabled:opacity-100"
-          aria-label="Study area"
-        >
-          <option value={studyArea.id}>
-            {studyArea.name}, {studyArea.province}
-          </option>
-        </select>
+      <p className="section-label">Map coverage</p>
+      <div className="mt-2 flex items-center gap-3 border border-[#c7d0cd] bg-white px-3 py-2.5">
+        <Map className="shrink-0 text-[#42686c]" size={16} />
+        <div>
+          <p className="text-sm font-semibold text-[#183c42]">Philippines</p>
+          <p className="text-[10px] tracking-[0.08em] text-[#77898c] uppercase">
+            Nationwide OpenStreetMap
+          </p>
+        </div>
       </div>
-      <p className="mt-1.5 text-[11px] text-[#76878a]">
-        {studyArea.country} · Configured research extent
-      </p>
+      <div
+        className={`mt-2 flex gap-2 border px-3 py-2.5 ${
+          extentStatus.ready
+            ? "border-[#b7cec5] bg-[#edf5ef] text-[#38675e]"
+            : "border-[#d5d5ca] bg-[#f3f2eb] text-[#687a7d]"
+        }`}
+      >
+        <Crosshair className="mt-0.5 shrink-0" size={14} />
+        <div>
+          <p className="text-[11px] font-semibold">
+            {extentStatus.ready
+              ? "Current view is ready to analyze"
+              : "Zoom in to choose an analysis area"}
+          </p>
+          <p className="mt-0.5 text-[10px] leading-4 opacity-80">
+            {extentStatus.ready
+              ? `${formatArea(extentStatus.areaKm2)} km² · about ${extentStatus.estimatedGridCells.toLocaleString("en-PH")} grid cells`
+              : "Pan anywhere in the country, then zoom to city or municipal scale."}
+          </p>
+        </div>
+      </div>
     </section>
   );
 }

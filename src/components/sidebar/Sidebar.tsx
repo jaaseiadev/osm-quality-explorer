@@ -1,13 +1,15 @@
 import { Database, Play, RotateCcw } from "lucide-react";
 
-import { ALLOW_DEMO_FALLBACK } from "@/lib/config/studyAreas";
+import {
+  ALLOW_DEMO_FALLBACK,
+  type AnalysisExtentStatus,
+} from "@/lib/config/studyAreas";
 import type {
   AnalysisPhase,
   AnalysisResult,
   GridMetrics,
   GridSizeMeters,
   MetricKey,
-  StudyArea,
 } from "@/types/analysis";
 
 import { AnalysisStatus } from "./AnalysisStatus";
@@ -19,7 +21,7 @@ import { MetricSelector } from "./MetricSelector";
 import { StudyAreaSelector } from "./StudyAreaSelector";
 
 interface SidebarProps {
-  studyArea: StudyArea;
+  extentStatus: AnalysisExtentStatus;
   gridSize: GridSizeMeters;
   selectedMetric: MetricKey;
   showGrid: boolean;
@@ -38,7 +40,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({
-  studyArea,
+  extentStatus,
   gridSize,
   selectedMetric,
   showGrid,
@@ -60,7 +62,7 @@ export function Sidebar({
   return (
     <aside className="z-10 flex max-h-[46%] w-full shrink-0 flex-col border-b border-[#cbd2cf] bg-[#f8f7f2] md:max-h-none md:w-[304px] md:border-r md:border-b-0">
       <div className="sidebar-scroll flex-1 space-y-5 overflow-y-auto p-4 md:p-5">
-        <StudyAreaSelector studyArea={studyArea} />
+        <StudyAreaSelector extentStatus={extentStatus} />
         <GridSizeSelector
           value={gridSize}
           disabled={isBusy}
@@ -108,17 +110,17 @@ export function Sidebar({
         <button
           type="button"
           onClick={onAnalyze}
-          disabled={isBusy}
+          disabled={isBusy || !extentStatus.ready}
           className="flex h-11 w-full items-center justify-center gap-2 bg-[#173f47] text-xs font-bold tracking-[0.12em] text-white uppercase transition-colors hover:bg-[#24575c] disabled:cursor-wait disabled:bg-[#7a8d90]"
         >
           {result ? <RotateCcw size={14} /> : <Play size={14} fill="currentColor" />}
           {isBusy
             ? "Analysis in progress"
-            : phase === "error"
-              ? "Retry live analysis"
-              : result
-                ? "Re-analyze area"
-                : "Analyze area"}
+            : !extentStatus.ready
+              ? "Zoom in to analyze"
+              : phase === "error"
+                ? "Retry live analysis"
+                : "Analyze current view"}
         </button>
       </div>
     </aside>

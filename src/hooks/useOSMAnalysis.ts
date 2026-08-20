@@ -17,9 +17,10 @@ import type {
 interface UseOSMAnalysisResult {
   phase: AnalysisPhase;
   result: AnalysisResult | null;
+  activeStudyArea: StudyArea | null;
   error: string | null;
-  analyze: () => Promise<void>;
-  analyzeDemo: () => Promise<void>;
+  analyze: (studyArea: StudyArea) => Promise<void>;
+  analyzeDemo: (studyArea: StudyArea) => Promise<void>;
   reset: () => void;
 }
 
@@ -32,11 +33,11 @@ const describeError = (error: unknown): string => {
 };
 
 export const useOSMAnalysis = (
-  studyArea: StudyArea,
   gridSizeMeters: GridSizeMeters,
 ): UseOSMAnalysisResult => {
   const [phase, setPhase] = useState<AnalysisPhase>("idle");
   const [result, setResult] = useState<AnalysisResult | null>(null);
+  const [activeStudyArea, setActiveStudyArea] = useState<StudyArea | null>(null);
   const [error, setError] = useState<string | null>(null);
   const activeRequest = useRef<AbortController | null>(null);
 
@@ -48,10 +49,12 @@ export const useOSMAnalysis = (
   );
 
   const runAnalysis = useCallback(
-    async (source: "live" | "demo") => {
+    async (source: "live" | "demo", studyArea: StudyArea) => {
       activeRequest.current?.abort();
       const controller = new AbortController();
       activeRequest.current = controller;
+      setActiveStudyArea(studyArea);
+      setResult(null);
       setError(null);
       setPhase("fetching");
 
@@ -85,6 +88,7 @@ export const useOSMAnalysis = (
         if (controller.signal.aborted) return;
         setResult({
           source,
+          studyArea,
           roads,
           grid,
           metrics,
@@ -110,7 +114,7 @@ export const useOSMAnalysis = (
         if (activeRequest.current === controller) activeRequest.current = null;
       }
     },
-    [gridSizeMeters, studyArea],
+    [gridSizeMeters],
   );
 
   const reset = useCallback(() => {
@@ -118,15 +122,17 @@ export const useOSMAnalysis = (
     activeRequest.current = null;
     setPhase("idle");
     setResult(null);
+    setActiveStudyArea(null);
     setError(null);
   }, []);
 
   return {
     phase,
     result,
+    activeStudyArea,
     error,
-    analyze: () => runAnalysis("live"),
-    analyzeDemo: () => runAnalysis("demo"),
+    analyze: (studyArea) => runAnalysis("live", studyArea),
+    analyzeDemo: (studyArea) => runAnalysis("demo", studyArea),
     reset,
   };
 };

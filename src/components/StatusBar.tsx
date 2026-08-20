@@ -11,9 +11,9 @@ export function StatusBar({ result }: StatusBarProps) {
   if (!result) {
     return (
       <footer className="flex h-10 shrink-0 items-center justify-between border-t border-[#cad2cf] bg-[#f7f6f1] px-4 text-[10px] font-semibold tracking-[0.08em] text-[#718285] uppercase md:px-5">
-        <span>Ready for analysis</span>
+        <span>Philippines map ready</span>
         <span className="hidden sm:inline">
-          OSM → Metrics → Experimental score → Map
+          Pan + zoom → OSM → Metrics → Quality map
         </span>
       </footer>
     );
